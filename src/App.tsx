@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import type {
   AppState,
   BroodPattern,
@@ -19,6 +19,7 @@ import type {
 import { formatAU, todayISO, uid } from './dates';
 import { nvmmpStatus } from './nvmmp';
 import {
+  commitLocalEdit,
   downloadFile,
   exportJson,
   loadState,
@@ -30,6 +31,8 @@ import {
 import { harvestSafeDate, productById, PRODUCTS, stripRemovalDate } from './treatments';
 import { LINKS } from './guide';
 import { GuideView } from './Guide';
+import { CloudSyncSettings } from './CloudSyncSettings';
+import { useCloudSync } from './useCloudSync';
 import { activeTreatments, autoTasks, countdownLabel, lastMite, logsForHive, nextDueForHive } from './tasks';
 
 const TABS: { id: TabId; label: string }[] = [
@@ -51,9 +54,15 @@ export default function App() {
   const [state, setState] = useState<AppState>(() => loadState());
   const [tab, setTab] = useState<TabId>('hives');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsFocusSync, setSettingsFocusSync] = useState(false);
   const [detailHiveId, setDetailHiveId] = useState<string | null>(null);
   const [logKind, setLogKind] = useState<LogKind>('inspection');
   const today = todayISO();
+
+  const applyRemoteState = useCallback((next: AppState) => {
+    setState(next);
+  }, []);
+  const cloud = useCloudSync(state, applyRemoteState);
 
   useEffect(() => {
     saveState(state);
@@ -63,7 +72,18 @@ export default function App() {
   const detailHive = state.hives.find((h) => h.id === detailHiveId) ?? null;
 
   function update(patch: Partial<AppState> | ((prev: AppState) => AppState)) {
-    setState((prev) => (typeof patch === 'function' ? patch(prev) : { ...prev, ...patch }));
+    setState((prev) => {
+      const next = typeof patch === 'function' ? patch(prev) : { ...prev, ...patch };
+      return commitLocalEdit(prev, next);
+    });
+  }
+
+  function openCloudSync() {
+    setSettingsFocusSync(true);
+    setSettingsOpen(true);
+    if (cloud.config.token && (cloud.status === 'Pending' || cloud.status === 'Sync error')) {
+      void cloud.syncNow();
+    }
   }
 
   function updateHive(id: string, patch: Partial<Hive>) {
@@ -87,9 +107,26 @@ export default function App() {
           <h1>Pimpama Flow Hive</h1>
           <p>Pimpama, SE QLD · offline hive log</p>
         </div>
-        <button className="icon-btn" aria-label="Settings" onClick={() => setSettingsOpen(true)}>
-          ⚙
-        </button>
+        <div className="topbar-actions">
+          <button
+            type="button"
+            className={`sync-pill sync-${cloud.status.replace(/[^a-z]+/gi, '').toLowerCase()}`}
+            onClick={openCloudSync}
+            aria-label={`Cloud sync status: ${cloud.status}`}
+          >
+            {cloud.status}
+          </button>
+          <button
+            className="icon-btn"
+            aria-label="Settings"
+            onClick={() => {
+              setSettingsFocusSync(false);
+              setSettingsOpen(true);
+            }}
+          >
+            ⚙
+          </button>
+        </div>
       </header>
 
       {tab === 'hives' && (
@@ -188,7 +225,12 @@ export default function App() {
       {settingsOpen && (
         <SettingsSheet
           state={state}
-          onClose={() => setSettingsOpen(false)}
+          cloud={cloud}
+          focusSync={settingsFocusSync}
+          onClose={() => {
+            setSettingsOpen(false);
+            setSettingsFocusSync(false);
+          }}
           onChange={update}
         />
       )}
@@ -870,14 +912,22 @@ function TasksView({
 
 function SettingsSheet({
   state,
+  cloud,
+  focusSync,
   onClose,
   onChange,
 }: {
   state: AppState;
+  cloud: ReturnType<typeof useCloudSync>;
+  focusSync: boolean;
   onClose: () => void;
   onChange: (patch: Partial<AppState> | ((prev: AppState) => AppState)) => void;
 }) {
   const [importError, setImportError] = useState('');
+  useEffect(() => {
+    if (!focusSync) return;
+    document.getElementById('cloud-sync')?.scrollIntoView({ block: 'start' });
+  }, [focusSync]);
   return (
     <div className="sheet" onClick={onClose}>
       <div className="sheet-panel" onClick={(e) => e.stopPropagation()}>
@@ -887,7 +937,19 @@ function SettingsSheet({
             Close
           </button>
         </div>
-        <p className="muted">Logs stay in this browser’s localStorage. Export a backup before clearing Safari data.</p>
+        <p className="muted">
+          Logs save immediately in this browser’s localStorage. Optional GitHub sync copies the same
+          records to a private repo when you are online. Export a backup before clearing Safari data.
+        </p>
+        <CloudSyncSettings
+          config={cloud.config}
+          meta={cloud.meta}
+          message={cloud.message}
+          syncing={cloud.syncing}
+          onConfig={cloud.setConfig}
+          onSyncNow={cloud.syncNow}
+          onMessage={cloud.setMessage}
+        />
         <h3>Hives</h3>
         {state.hives.map((hive) => (
           <div key={hive.id} className="card">
@@ -963,7 +1025,8 @@ function SettingsSheet({
           <LinkItem href={LINKS.flowVarroaShb}>Flow Hive AU — Varroa + Small Hive Beetle</LinkItem>
         </ul>
         <p className="muted">
-          Add to Home Screen in Safari for offline use beside the hive. All records stay on this phone.
+          Add to Home Screen in Safari for offline use beside the hive. Field edits never wait on the
+          network; GitHub sync runs only when a token is saved and the phone is online.
         </p>
       </div>
     </div>
