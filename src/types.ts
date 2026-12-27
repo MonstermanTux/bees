@@ -16,6 +16,7 @@ export interface Hive {
   flowSuperOn: boolean;
   notes: string;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface InspectionEntry {
@@ -30,6 +31,7 @@ export interface InspectionEntry {
   temperament: Temperament;
   flowSuperOn: boolean;
   notes: string;
+  updatedAt?: string;
 }
 
 export interface MiteEntry {
@@ -41,6 +43,7 @@ export interface MiteEntry {
   miteCount: number;
   beesSampled: number;
   notes: string;
+  updatedAt?: string;
 }
 
 export interface TreatmentEntry {
@@ -50,6 +53,7 @@ export interface TreatmentEntry {
   date: string;
   productId: string;
   notes: string;
+  updatedAt?: string;
 }
 
 export interface HarvestEntry {
@@ -60,6 +64,7 @@ export interface HarvestEntry {
   framesHarvested: number;
   estimatedKg: number;
   notes: string;
+  updatedAt?: string;
 }
 
 export type LogEntry = InspectionEntry | MiteEntry | TreatmentEntry | HarvestEntry;
@@ -70,6 +75,15 @@ export interface ManualTask {
   done: boolean;
   hiveId?: string;
   dueDate?: string;
+  updatedAt?: string;
+}
+
+export type TombstoneKind = 'hive' | 'log' | 'task';
+
+export interface Tombstone {
+  id: string;
+  kind: TombstoneKind;
+  deletedAt: string;
 }
 
 export interface AppState {
@@ -78,6 +92,7 @@ export interface AppState {
   logs: LogEntry[];
   tasks: ManualTask[];
   selectedHiveId: string;
+  tombstones?: Tombstone[];
 }
 
 export interface AutoTask {

@@ -1,5 +1,6 @@
 import type { AppState, Hive, LogEntry, ManualTask } from './types';
 import { todayISO, uid } from './dates';
+import { applyLocalEdit, normalizeState } from './sync/merge';
 
 const KEY = 'pimpama-hive-v1';
 
@@ -14,20 +15,24 @@ export function defaultState(): AppState {
     flowSuperOn: false,
     notes: 'Restart / Prep',
     createdAt: todayISO(),
+    updatedAt: new Date().toISOString(),
   };
+  const now = new Date().toISOString();
   const tasks: ManualTask[] = [
-    { id: 'task-coat', title: 'Maintenance coat on hive boxes', done: false, hiveId },
+    { id: 'task-coat', title: 'Maintenance coat on hive boxes', done: false, hiveId, updatedAt: now },
     {
       id: 'task-ready',
       title: 'Check hive readiness for Mar–Apr or Aug–Sep restart',
       done: false,
       hiveId,
+      updatedAt: now,
     },
     {
       id: 'task-baseline',
       title: 'Baseline 300-bee check after new colony settles',
       done: false,
       hiveId,
+      updatedAt: now,
     },
   ];
   return {
@@ -36,6 +41,7 @@ export function defaultState(): AppState {
     logs: [],
     tasks,
     selectedHiveId: hiveId,
+    tombstones: [],
   };
 }
 
@@ -48,7 +54,7 @@ export function loadState(): AppState {
     if (!parsed.selectedHiveId && parsed.hives[0]) parsed.selectedHiveId = parsed.hives[0].id;
     if (!Array.isArray(parsed.logs)) parsed.logs = [];
     if (!Array.isArray(parsed.tasks)) parsed.tasks = [];
-    return parsed;
+    return normalizeState(parsed);
   } catch {
     return defaultState();
   }
@@ -151,13 +157,18 @@ export function parseImport(text: string): AppState {
   if (!parsed || !Array.isArray(parsed.hives) || parsed.hives.length === 0) {
     throw new Error('Backup must include at least one hive.');
   }
-  return {
+  return normalizeState({
     version: 1,
     hives: parsed.hives,
     logs: Array.isArray(parsed.logs) ? parsed.logs : [],
     tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
     selectedHiveId: parsed.selectedHiveId || parsed.hives[0].id,
-  };
+    tombstones: Array.isArray(parsed.tombstones) ? parsed.tombstones : [],
+  });
+}
+
+export function commitLocalEdit(prev: AppState, next: AppState): AppState {
+  return applyLocalEdit(prev, next);
 }
 
 export function downloadFile(filename: string, content: string, mime: string): void {
@@ -180,5 +191,6 @@ export function newHive(name: string, type: Hive['type']): Hive {
     flowSuperOn: false,
     notes: '',
     createdAt: todayISO(),
+    updatedAt: new Date().toISOString(),
   };
 }

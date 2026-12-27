@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/write-sw.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
-    "icons": "python3 scripts/make-icons.py"
+    "icons": "python3 scripts/make-icons.py",
+    "test": "node scripts/run-sync-tests.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
