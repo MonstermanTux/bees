@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Pimpama Flow Hive">
+  <rect width="128" height="128" rx="28" fill="#1c1610"/>
+  <polygon points="64,14 108,39 108,89 64,114 20,89 20,39" fill="#e0a428"/>
+  <polygon points="64,28 96,46 96,82 64,100 32,82 32,46" fill="#2a2016"/>
+  <ellipse cx="48" cy="52" rx="14" ry="9" fill="#fff4d6" opacity="0.9"/>
+  <ellipse cx="80" cy="52" rx="14" ry="9" fill="#fff4d6" opacity="0.9"/>
+  <ellipse cx="64" cy="66" rx="16" ry="22" fill="#f0b830"/>
+  <rect x="50" y="54" width="28" height="5" fill="#241c14"/>
+  <rect x="50" y="66" width="28" height="5" fill="#241c14"/>
+  <rect x="52" y="78" width="24" height="5" fill="#241c14"/>
+  <circle cx="64" cy="44" r="8" fill="#241c14"/>
+</svg>
