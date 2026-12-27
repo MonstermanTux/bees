@@ -67,3 +67,33 @@ export const SUGAR_STEPS = [
   'Mites float on the water. Stir to dissolve the sugar, then count.',
   'Release the bees back into the hive.',
 ];
+
+export const STICKY_STEPS = [
+  'Place the mesh screen on top of the sticky side of the sticky mat (skip if using mesh on corflute).',
+  'Insert the mat or corflute on the mesh/solid bottom board of the hive.',
+  'Leave it for 3–5 days.',
+  'Remove the mat or corflute and check for mites.',
+  'If mites are present, take a photo of the suspect mites.',
+  'Place the mat/corflute in a sealable plastic bag or container and store it in the freezer.',
+  'Complete the Bee 123 form and attach a photograph. If you cannot access the form, email varroa@dpi.qld.gov.au.',
+];
+
+export const ALCOHOL_STEPS = [
+  'Remove the lid from the shake jar and add ½ cup (about 125 mL) of pure methylated spirits (preferably clear) or more than 70% ethanol.',
+  'Open the hive and remove supers and the queen excluder to expose the brood box. Keep the queen out of the sample.',
+  'Select 1 or 2 of the middle 3 frames of the brood cluster. Shake bees into a tub and collect ½ cup (about 300 bees) into the jar.',
+  'Seal with the solid lid and shake vigorously for at least 15 seconds.',
+  'Strain the alcohol through filter paper or cloth. Bees stay in the jar; mites remain on the filter.',
+  'Check the filter for mites. Repeat the wash a further 2 times. Reuse the solution over 2–3 hives until it discolours too much.',
+  'If suspect mites are present, photograph them, bag the filter, and freeze it. Complete Bee 123. Discard the dead bees away from the hive.',
+];
+
+export const SOAPY_STEPS = [
+  'Prepare soapy water: 1 teaspoon of low-suds dishwashing liquid, laundry liquid, or windscreen-wiper fluid per litre of water.',
+  'Add 150 mL of soapy water to a shake jar with a removable internal basket. Keep the queen out of the sample.',
+  'Collect ½ cup of bees (about 300) from 1 or 2 of the middle 3 brood-cluster frames.',
+  'Seal with the solid lid and shake or swirl vigorously for at least 15 seconds.',
+  'Remove the internal basket, check the liquid, then strain through filter paper or cloth. Wait until bubbles disappear before counting mites.',
+  'Repeat the wash a further 2 times. If the sample has no mites, soapy water can be reused on other hives.',
+  'If suspect mites are present, photograph them, bag the filter, and freeze it. Complete Bee 123. Discard the dead bees away from the hive.',
+];

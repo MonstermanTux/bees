@@ -172,6 +172,27 @@ export function productById(id: string): TreatmentProduct | undefined {
   return PRODUCTS.find((p) => p.id === id);
 }
 
+/** Flow Hive / supers-on compatible picks first, then remaining options and do-not-use items. */
+export const GUIDE_TREATMENT_ORDER = [
+  'formic-pro',
+  'aluen-cap',
+  'api-bioxal',
+  'bayvarol',
+  'apiguard',
+  'apivar',
+  'apitraz',
+  'apistan',
+  'homemade-oa-glycerin',
+] as const;
+
+export function guideTreatments(): TreatmentProduct[] {
+  return GUIDE_TREATMENT_ORDER.map((id) => {
+    const product = productById(id);
+    if (!product) throw new Error(`Missing treatment product: ${id}`);
+    return product;
+  });
+}
+
 export function stripRemovalDate(startISO: string, product: TreatmentProduct): string | null {
   if (product.stripDays == null) return null;
   const [y, m, d] = startISO.split('-').map(Number);
