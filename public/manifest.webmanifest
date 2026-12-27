@@ -1,0 +1,37 @@
+{
+  "name": "Pimpama Flow Hive",
+  "short_name": "Hive Log",
+  "description": "Offline Flow Hive Varroa field guide and hive log for Pimpama, SE QLD.",
+  "start_url": "/bees/",
+  "scope": "/bees/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c1610",
+  "theme_color": "#c98412",
+  "lang": "en-AU",
+  "icons": [
+    {
+      "src": "/bees/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/bees/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/bees/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/bees/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
